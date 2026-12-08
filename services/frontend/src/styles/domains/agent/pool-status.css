@@ -1,0 +1,72 @@
+/* Cross-project occupancy. The agent pool is shared across every open project,
+   so an agent busy elsewhere has to be legible as busy rather than idle. */
+.agent-runtime-scope { margin:0; padding:8px 12px; border-bottom:1px solid var(--theme-border-soft); background:var(--theme-bg); color:var(--theme-text-muted); font-size:calc(8.8px * var(--ui-font-scale)); line-height:1.5; }
+
+.agent-runtime-foreign { overflow:hidden; color:color-mix(in srgb, var(--warning) 78%, var(--theme-text-muted)); font:650 calc(8.2px * var(--ui-font-scale))/1.35 var(--font-family); font-style:normal; text-overflow:ellipsis; white-space:nowrap; }
+
+.agent-runtime-agent-stats { min-width:0; display:grid; justify-items:end; gap:4px; }
+.agent-runtime-agent-stats code { max-width:112px; }
+.agent-runtime-agent-stats .agent-runtime-memory-pill { color:var(--theme-text-soft); font-variant-numeric:tabular-nums; }
+
+.agent-runtime-dot { width:9px; height:9px; display:inline-block; border-radius:50%; background:var(--theme-text-muted); }
+.agent-runtime-dot.state-idle { background:#7c8aa0; }
+.agent-runtime-dot.state-paused { background:var(--warning); box-shadow:0 0 0 4px color-mix(in srgb,var(--warning) 14%,transparent); }
+.agent-runtime-dot.state-writing { background:#9b6cff; box-shadow:0 0 0 4px color-mix(in srgb,#9b6cff 15%,transparent); }
+.agent-runtime-dot.state-listening { background:#16a6c9; box-shadow:0 0 0 4px color-mix(in srgb,#16a6c9 15%,transparent); }
+.agent-runtime-dot.state-waiting { background:#df9c24; }
+.agent-runtime-dot.state-chat-empty { background:#3f86d9; }
+.agent-runtime-dot.state-working { background:#25a86b; box-shadow:0 0 0 4px color-mix(in srgb,#25a86b 15%,transparent); }
+.agent-runtime-dot.state-loading { background:#d6ad34; }
+.agent-runtime-dot.state-error { background:var(--danger); box-shadow:0 0 0 4px color-mix(in srgb,var(--danger) 15%,transparent); }
+.agent-runtime-dot.state-stopped { background:#68707f; opacity:.6; }
+.agent-runtime-dot.state-draining { background:#c27535; }
+.agent-runtime-dot.running { background:var(--success); box-shadow:0 0 0 4px color-mix(in srgb, var(--success) 15%, transparent); }
+.agent-runtime-dot.claimed { background:var(--warning); box-shadow:0 0 0 4px color-mix(in srgb, var(--warning) 13%, transparent); }
+.agent-runtime-dot.stopped { opacity:.55; }
+.agent-runtime-dot.loading { background:var(--warning); }
+.agent-runtime-dot.error { background:var(--danger); box-shadow:0 0 0 4px color-mix(in srgb, var(--danger) 15%, transparent); }
+
+.agent-runtime-interaction { margin-top:12px; display:grid; gap:8px; }
+.agent-runtime-interaction-heading { display:grid; gap:3px; }
+.agent-runtime-interaction-heading strong { color:var(--theme-text-soft); font-size:calc(10.2px * var(--ui-font-scale)); }
+.agent-runtime-interaction-heading span { color:var(--theme-text-muted); font-size:calc(8.3px * var(--ui-font-scale)); line-height:1.5; }
+.agent-runtime-interaction-host { width:100%; height:340px; min-height:240px; border:1px solid var(--theme-border); border-radius:9px; background:#fff; }
+
+@media (max-width: 980px) {
+
+  .agent-runtime-pause { grid-template-columns:1fr; padding-inline:10px; }
+  .agent-runtime-pause-controls { justify-content:flex-start; flex-wrap:wrap; }
+  .agent-runtime-scale { grid-template-columns:1fr; padding-inline:10px; }
+
+}
+
+/* Three-way conflict workbench: modeled after familiar IDE merge tools while
+   remaining app-owned and usable for candidate and host Git conflicts. */
+.policy-box.conflict-choice { margin: 10px 0; align-items: center; gap: 12px; }
+.policy-box.conflict-choice > div:nth-child(2) { min-width: 0; flex: 1; }
+.policy-box.conflict-choice > .conflict-choice-actions { margin-left: auto; display: flex; flex: 0 0 auto; flex-direction: row; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.chat-agent-task-assignment { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto; gap:6px; align-items:center; }
+.chat-agent-task-assignment select{ min-width:0; min-height:30px; padding:0 7px; border:1px solid var(--theme-border); border-radius:7px; background:var(--theme-bg); color:var(--theme-text-soft); font-size:calc(7px * var(--ui-font-scale)); }
+.chat-agent-task-assignment button { min-height:30px; padding:0 10px; border:1px solid color-mix(in srgb,var(--theme-accent) 50%,var(--theme-border)); border-radius:7px; background:color-mix(in srgb,var(--theme-accent) 10%,var(--theme-surface)); color:var(--theme-text); font-size:calc(7px * var(--ui-font-scale)); font-weight:700; cursor:pointer; }
+
+.chat-agent-task-assignment button:disabled{ opacity:.45; cursor:default; }
+/* The Agents panel reads at a larger scale than the Tasks drawer this markup
+   is shared with, so its own picker/actions font sizes are bumped back up
+   here after the shared rules above. */
+
+/* v1.3.10 — the composer's rich editor (Quill) and its directive chips.
+   `.composer-rich-editor` replaces the old textarea+mirror box exactly: same
+   padding/font/line-height/wrapping, so growing the composer or switching
+   themes behaves identically to before. Quill's own chrome (border, focus
+   ring, toolbar spacing) is stripped down to nothing here — the composer's
+   own `.composer-editor-shell` supplies the visible box. */
+.composer-rich-editor { flex: 1 1 auto; width: 100%; min-width: 0; min-height: 100%; display: flex; }
+.composer-rich-editor > .quill { flex: 1 1 auto; min-height: 100%; display: flex; flex-direction: column; }
+.composer-rich-editor .ql-container.ql-bubble { flex: 1 1 auto; border: 0; font: inherit; width: 100%; min-width: 0; min-height: 100%; }
+.composer-rich-editor .ql-editor {
+  width: 100%; min-width: 0; box-sizing: border-box; min-height: 100%; padding: 14px 15px 9px; border: 0;
+  font: inherit; font-size: calc(14px * var(--ui-font-scale)); line-height: 1.62; letter-spacing: .002em;
+  white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; tab-size: 4;
+  color: var(--theme-text);
+}
+.composer-rich-editor .ql-editor.ql-blank::before { color: var(--theme-text-muted); font-style: normal; left: 15px; right: 15px; }

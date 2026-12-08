@@ -1,0 +1,35 @@
+/* Premium settings IA: grouped navigation, theme-token cards and native-select parity. */
+.settings-premium-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.settings-theme-card .accent-settings { margin-top:0; }
+.typography-settings-grid label { color:var(--theme-text-muted); }
+.typography-settings-grid select,[data-workbench-settings] select { border-color:var(--theme-border); background:var(--theme-surface); color:var(--theme-text); }
+
+[data-workbench-settings] select option{ background:var(--theme-elevated); color:var(--theme-text); }
+.settings-feedback-card .settings-toggle { margin:0; border-color:var(--theme-border-soft); background:var(--theme-surface); }
+[data-workbench-settings] > footer { border-top-color:var(--theme-border-soft); background:var(--theme-elevated); }
+
+:root[data-theme='dark'] [data-workbench-settings] select { color-scheme:dark; }
+:root[data-theme='light'] [data-workbench-settings] select { color-scheme:light; }
+@media (max-width:900px) { .settings-premium-grid { grid-template-columns:1fr; } }
+/* Premium workbench legibility, pinnable rails and bounded terminal. */
+
+.workspace-center-column > .terminal-resizer { width:100%; min-width:0; margin:0; box-sizing:border-box; }
+.workspace-center-column > .terminal-workspace { width:100%; min-width:0; margin:0; box-sizing:border-box; }
+.terminal-workspace { border-left:1px solid var(--theme-border); border-right:1px solid var(--theme-border); box-shadow:0 -10px 28px color-mix(in srgb,var(--theme-shadow) 30%,transparent); }
+
+/* The centre is the elastic workbench surface. Side drawers own their chosen
+   widths and the shared splitter geometry keeps only a small recovery reserve;
+   no late CSS rule may pin the centre back to a desktop-sized minimum. */
+
+.agent-workspace.agent-rail-unified {
+  grid-template-columns:minmax(0,var(--agent-chat-width)) 6px minmax(0,1fr);
+}
+.agent-attention-summary:not(.urgent) {
+  border-color:transparent;
+  background:transparent;
+  color:var(--theme-text-muted);
+}
+.agent-attention-summary:not(.urgent):hover {
+  background:var(--theme-hover);
+  color:var(--theme-text);
+}

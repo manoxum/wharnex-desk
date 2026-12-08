@@ -1,0 +1,6 @@
+/* Translation controls remain styled at the child component boundary. */
+.project-knowledge-content .markdown-translation-toolbar {
+  border-radius: var(--radius-control);
+  background: var(--theme-surface);
+  box-shadow: none;
+}

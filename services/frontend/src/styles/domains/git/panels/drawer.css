@@ -1,0 +1,6 @@
+/* Git project drawer presentation layer.
+   Restores the quieter card-and-kicker hierarchy of the original control
+   version panel while preserving the multi-repository interaction model. */
+.git-drawer {
+  background: color-mix(in srgb, var(--theme-bg) 96%, var(--theme-surface));
+}

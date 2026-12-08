@@ -1,0 +1,159 @@
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import type { ProjectTodo, Session } from '../../../types'
+
+const mocks = vi.hoisted(() => ({
+  projectTodos: vi.fn(),
+  createProjectTodo: vi.fn(),
+  updateProjectTodo: vi.fn(),
+  classifyProjectTodo: vi.fn(),
+  archiveProjectTodo: vi.fn(),
+  deleteProjectTodo: vi.fn(),
+  desktopBridge: undefined as unknown,
+  confirmDialog: vi.fn(),
+}))
+
+vi.mock('../../../lib/transport/http/api', () => ({ api: mocks }))
+vi.mock('../../../lib/desktop/bridge/desktop', () => ({ desktopBridge: () => mocks.desktopBridge }))
+vi.mock('../../../lib/desktop/bridge/appDialog', () => ({ confirmDialog: mocks.confirmDialog }))
+vi.mock('../../chat/panel/ChatPanel', () => ({
+  ChatPanel: (props: { composerPlaceholder?: string; onSend?: (message: string, attachments: File[], projectFiles: string[]) => Promise<void> }) => <div data-testid="todo-composer">
+    <span>{props.composerPlaceholder}</span>
+    <button type="button" onClick={() => void props.onSend?.('Nova ideia', [], [])}>Enviar TODO mock</button>
+  </div>,
+}))
+
+import { ProjectTodoPanel } from './ProjectTodoPanel'
+
+const session = { id: 'session-1' } as Session
+const classified: ProjectTodo = {
+  id: 'todo-1', project_path: '/tmp/demo', body: 'Melhorar a pesquisa', status: 'open', kind: 'improvement', urgency: 'normal',
+  classification_status: 'classified', description: 'Tornar a pesquisa mais rápida e previsível sem alterar o fluxo principal.',
+  pre_plan: ['Medir o fluxo atual.', 'Ajustar a implementação.', 'Cobrir o comportamento com testes.'],
+  created_at: '2026-09-17T10:00:00Z', updated_at: '2026-09-17T10:01:00Z',
+}
+
+describe('ProjectTodoPanel', () => {
+  beforeEach(() => {
+    mocks.projectTodos.mockReset().mockResolvedValue({ todos: [classified] })
+    mocks.createProjectTodo.mockReset().mockResolvedValue({ ...classified, id: 'todo-2', body: 'Nova ideia', classification_status: 'queued', description: undefined, pre_plan: undefined })
+    mocks.updateProjectTodo.mockReset()
+    mocks.classifyProjectTodo.mockReset()
+    mocks.archiveProjectTodo.mockReset()
+    mocks.deleteProjectTodo.mockReset().mockResolvedValue(undefined)
+    mocks.confirmDialog.mockReset().mockResolvedValue(true)
+    mocks.desktopBridge = undefined
+  })
+
+  it('keeps every TODO state on one semantic icon tab and names processing as Fazendo', async () => {
+    render(<ProjectTodoPanel session={session} chatProps={{} as never} onClose={() => undefined} onError={() => undefined}/>)
+    await screen.findByText('Melhorar a pesquisa')
+
+    const tabs = screen.getByRole('tablist', { name: 'Estado dos TODOs' })
+    const buttons = Array.from(tabs.querySelectorAll<HTMLButtonElement>('button'))
+    expect(buttons).toHaveLength(5)
+    expect(buttons.map((button) => button.title)).toEqual(['Abertos', 'Fazendo', 'Feito', 'Falha', 'Concluídos'])
+    expect(buttons.every((button) => Boolean(button.querySelector('svg')))).toBe(true)
+    expect(tabs.textContent).toContain('Fazendo')
+    expect(tabs.textContent).not.toContain('Pendente/Execução')
+  })
+
+  it('offers the first TODO action inside its contextual empty state', async () => {
+    mocks.projectTodos.mockResolvedValue({ todos: [] })
+    render(<ProjectTodoPanel session={session} chatProps={{} as never} onClose={() => undefined} onError={() => undefined}/> )
+
+    expect(await screen.findByText('Sem tarefas')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Adicionar nova ideia' })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Adicionar tarefa' }))
+
+    expect(screen.getByTestId('todo-composer')).toBeTruthy()
+    expect(screen.getByText('Descreva a ideia, necessidade, erro ou melhoria…')).toBeTruthy()
+  })
+
+  it('shows a real loading status instead of a false empty state before the first response', async () => {
+    let resolveTodos!: (value: { todos: ProjectTodo[] }) => void
+    mocks.projectTodos.mockReturnValue(new Promise((resolve) => { resolveTodos = resolve }))
+    render(<ProjectTodoPanel session={session} chatProps={{} as never} onClose={() => undefined} onError={() => undefined}/>)
+
+    expect(screen.getByRole('status').textContent).toContain('A carregar TODOs')
+    expect(screen.queryByText('Sem tarefas')).toBeNull()
+    resolveTodos({ todos: [] })
+    expect(await screen.findByText('Sem tarefas')).toBeTruthy()
+  })
+
+  it('keeps the composer hidden behind the add FAB and shows worker enrichment', async () => {
+    render(<ProjectTodoPanel session={session} chatProps={{} as never} onClose={() => undefined} onError={() => undefined}/>)
+
+    expect(screen.queryByTestId('todo-composer')).toBeNull()
+    expect(await screen.findByText('Tornar a pesquisa mais rápida e previsível sem alterar o fluxo principal.')).toBeTruthy()
+    expect(screen.getByText('Pré-plano')).toBeTruthy()
+    expect(screen.getByText('Medir o fluxo atual.')).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Adicionar nova ideia' }))
+    expect(screen.getByTestId('todo-composer')).toBeTruthy()
+    expect(screen.getByText('Descreva a ideia, necessidade, erro ou melhoria…')).toBeTruthy()
+  })
+
+  it('closes the bottom composer after a TODO is created', async () => {
+    render(<ProjectTodoPanel session={session} chatProps={{} as never} onClose={() => undefined} onError={() => undefined}/>)
+    await screen.findByText('Melhorar a pesquisa')
+    fireEvent.click(screen.getByRole('button', { name: 'Adicionar nova ideia' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Enviar TODO mock' }))
+
+    await waitFor(() => expect(mocks.createProjectTodo).toHaveBeenCalledWith('session-1', expect.objectContaining({ body: 'Nova ideia' })))
+    await waitFor(() => expect(screen.queryByTestId('todo-composer')).toBeNull())
+  })
+
+  it('orders TODOs by urgency while keeping unclassified items last', async () => {
+    const veryUrgent = { ...classified, id: 'todo-very-urgent', body: 'Bloqueio crítico', urgency: 'very_urgent' as const }
+    const urgent = { ...classified, id: 'todo-urgent', body: 'Corrigir regressão', urgency: 'urgent' as const }
+    const noUrgency = { ...classified, id: 'todo-no-urgency', body: 'Melhoria futura', urgency: 'no_urgency' as const }
+    const unclassified = { ...classified, id: 'todo-queued', body: 'Ideia ainda por classificar', urgency: undefined, kind: undefined, classification_status: 'queued' as const }
+    mocks.projectTodos.mockResolvedValue({ todos: [unclassified, noUrgency, classified, urgent, veryUrgent] })
+
+    render(<ProjectTodoPanel session={session} chatProps={{} as never} onClose={() => undefined} onError={() => undefined}/>)
+    await screen.findByText('Bloqueio crítico')
+
+    expect(screen.getAllByRole('article').map((card) => card.textContent)).toEqual([
+      expect.stringContaining('Bloqueio crítico'),
+      expect.stringContaining('Corrigir regressão'),
+      expect.stringContaining('Melhorar a pesquisa'),
+      expect.stringContaining('Melhoria futura'),
+      expect.stringContaining('Ideia ainda por classificar'),
+    ])
+  })
+
+
+  it('lists an archived TODO under Concluídos instead of Abertos', async () => {
+    // The panel has no archive action any more: archiving comes with the TODO's lifecycle and the tab is "Concluídos".
+    mocks.projectTodos.mockReset().mockResolvedValue({ todos: [{ ...classified, archived_at: '2026-09-18T12:00:00Z' }] })
+    render(<ProjectTodoPanel session={session} chatProps={{} as never} onClose={() => undefined} onError={() => undefined}/>)
+    await waitFor(() => expect(mocks.projectTodos).toHaveBeenCalled())
+    await waitFor(() => expect(screen.queryByText('Melhorar a pesquisa')).toBeNull())
+    expect(screen.queryByRole('button', { name: 'Arquivar TODO' })).toBeNull()
+    fireEvent.click(screen.getByRole('tab', { name: /Concluídos/ }))
+    expect(await screen.findByText('Melhorar a pesquisa')).toBeTruthy()
+  })
+
+  it('asks for confirmation before deleting a TODO, and removes it once confirmed', async () => {
+    render(<ProjectTodoPanel session={session} chatProps={{} as never} onClose={() => undefined} onError={() => undefined}/>)
+    await screen.findByText('Melhorar a pesquisa')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Eliminar TODO' }))
+    await waitFor(() => expect(mocks.confirmDialog).toHaveBeenCalled())
+    await waitFor(() => expect(mocks.deleteProjectTodo).toHaveBeenCalledWith('session-1', 'todo-1'))
+    await waitFor(() => expect(screen.queryByText('Melhorar a pesquisa')).toBeNull())
+  })
+
+  it('does not delete a TODO when the confirmation is declined', async () => {
+    mocks.confirmDialog.mockResolvedValue(false)
+    render(<ProjectTodoPanel session={session} chatProps={{} as never} onClose={() => undefined} onError={() => undefined}/>)
+    await screen.findByText('Melhorar a pesquisa')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Eliminar TODO' }))
+    await waitFor(() => expect(mocks.confirmDialog).toHaveBeenCalled())
+    expect(mocks.deleteProjectTodo).not.toHaveBeenCalled()
+    expect(screen.getByText('Melhorar a pesquisa')).toBeTruthy()
+  })
+
+})

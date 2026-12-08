@@ -1,0 +1,129 @@
+/* Git control surface: keep worktree and unpublished commits visually distinct,
+   compact, and easy to scan while promoting diffs to a focused review window. */
+.git-change-surface {
+  min-width: 0;
+  display: grid;
+  gap: 8px;
+}
+.git-change-surface-heading {
+  min-width: 0;
+  min-height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 2px;
+}
+.git-change-surface-heading > div { min-width: 0; display: grid; gap: 2px; }
+.git-change-surface-heading > div > span {
+  color: var(--theme-text-muted);
+  font-size: calc(6.8px * var(--ui-font-scale));
+  font-weight: 700;
+  letter-spacing: .065em;
+  text-transform: uppercase;
+}
+.git-change-surface-heading > div > strong {
+  overflow: hidden;
+  color: var(--theme-text);
+  font-size: calc(10px * var(--ui-font-scale));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.git-clean-state {
+  min-height: 58px;
+  padding: 11px 12px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border: 1px dashed var(--theme-border-soft);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--theme-surface) 74%, transparent);
+}
+.git-clean-state > span {
+  width: 25px;
+  height: 25px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  background: var(--theme-accent-soft);
+  color: var(--theme-accent);
+}
+.git-clean-state > div { min-width: 0; display: grid; gap: 2px; }
+.git-clean-state strong { color: var(--theme-text); font-size: calc(8.7px * var(--ui-font-scale)); }
+.git-clean-state small { color: var(--theme-text-muted); font-size: calc(7.4px * var(--ui-font-scale)); }
+
+.git-unpushed-list > li > input { width: 13px; height: 13px; margin: 0; accent-color: var(--theme-accent); }
+.git-unpushed-commit-icon {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  background: var(--theme-elevated);
+  color: var(--theme-text-muted);
+}
+.git-file-diff-action {
+  min-height: 25px;
+  padding: 0 7px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--theme-text-muted);
+  font-size: calc(7.3px * var(--ui-font-scale));
+  font-weight: 650;
+  cursor: pointer;
+}
+.git-file-diff-action:hover:not(:disabled) {
+  border-color: var(--theme-border-soft);
+  background: var(--theme-surface);
+  color: var(--theme-text);
+}
+.git-file-diff-action:disabled { opacity: .42; cursor: default; }
+
+
+
+
+.git-unpushed-summary {
+  min-height: 46px;
+  padding: 7px 8px 7px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border: 1px solid var(--theme-border-soft);
+  border-radius: 8px;
+  background: var(--theme-surface);
+}
+.git-unpushed-branch-copy { min-width: 0; display: grid; gap: 2px; }
+.git-unpushed-branch-copy strong {
+  overflow: hidden;
+  color: var(--theme-text);
+  font-size: calc(9px * var(--ui-font-scale));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.git-unpushed-branch-copy small { color: var(--theme-text-muted); font-size: calc(7.1px * var(--ui-font-scale)); }
+.git-unpushed-actions {
+  min-height: 31px;
+  padding: 0 2px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.git-unpushed-actions > span { color: var(--theme-text-muted); font-size: calc(7.2px * var(--ui-font-scale)); }
+.git-unpushed-list {
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0;
+  overflow: hidden;
+  list-style: none;
+  border: 1px solid var(--theme-border-soft);
+  border-radius: 8px;
+  background: var(--theme-bg);
+}

@@ -1,0 +1,101 @@
+
+/* Execution error history uses the shared Tailwind workbench primitives. */
+
+/* Detachable/split workbench surfaces ------------------------------------- */
+.surface-layout-actions,
+.workspace-split-pane > header > div {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.surface-layout-actions button,
+.surface-detach-action,
+.workspace-split-pane > header button {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted, #9ca3af);
+  cursor: pointer;
+}
+
+.surface-layout-actions button:hover,
+.surface-detach-action:hover,
+.workspace-split-pane > header button:hover {
+  color: var(--text-primary, #f8fafc);
+  background: var(--surface-hover, rgba(255, 255, 255, .07));
+  border-color: var(--border-subtle, rgba(255, 255, 255, .1));
+}
+
+
+.workspace-surface-content {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.workspace-surface-content.split-vertical { flex-direction: row; }
+.workspace-surface-content.split-horizontal { flex-direction: column; }
+
+.workspace-surface-primary {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.workspace-surface-content.is-split > .workspace-surface-primary {
+  flex: 0 0 var(--workspace-split-primary, 50%);
+}
+
+.workspace-surface-content.is-split > .workspace-split-pane {
+  flex: 1 1 0;
+}
+
+.workspace-split-pane {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-width: 260px;
+  min-height: 180px;
+  overflow: hidden;
+  background: var(--surface-1, #111827);
+}
+
+
+.workspace-split-pane > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 34px;
+  padding: 3px 6px 3px 10px;
+  border-bottom: 1px solid var(--border-subtle, rgba(255, 255, 255, .08));
+  background: var(--surface-2, #0f172a);
+}
+
+.workspace-split-pane > header strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.workspace-split-pane > iframe {
+  flex: 1 1 0;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  border: 0;
+  background: var(--surface-1, #111827);
+}

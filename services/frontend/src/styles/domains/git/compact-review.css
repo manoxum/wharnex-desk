@@ -1,0 +1,54 @@
+.git-change-surface {
+  margin: 0;
+  padding: 10px;
+  gap: 8px;
+  border: 0;
+  border-bottom: 1px solid var(--theme-border-soft);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.git-section {
+  margin: 0 10px 8px;
+  padding: 10px;
+  gap: 8px;
+  border: 1px solid var(--theme-border-soft);
+  border-radius: var(--radius-control);
+  background: var(--theme-surface);
+  box-shadow: none;
+}
+
+.git-worktree-card,
+.git-pending-list li,
+.git-remote-list li {
+  border-radius: var(--radius-control);
+  box-shadow: none;
+}
+.git-worktree-card {
+  border-color: var(--theme-border-soft);
+  background: var(--theme-surface);
+}
+
+/* v1.2.52 — terminal chrome, editor search readability and operational surfaces. */
+.terminal-workspace:not(.terminal-workspace-hidden) {
+
+  border-top-color: var(--theme-border-soft);
+  box-shadow: none;
+}
+.terminal-workspace:focus-within { border-top-color: color-mix(in srgb, var(--theme-accent) 46%, var(--theme-border)); }
+
+.terminal-tab-edit { min-width: 0; padding: 0 5px 0 9px; gap: 0; }
+.terminal-tab-edit input {
+  height: 25px;
+  padding: 0 7px;
+  border: 1px solid color-mix(in srgb, var(--theme-accent) 50%, var(--theme-border));
+  border-radius: 4px;
+  background: var(--theme-bg);
+  color: var(--theme-text);
+  font: 500 calc(11px * var(--ui-font-scale))/1 var(--ui-font-family);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--theme-accent) 9%, transparent);
+}
+.file-library-date-filters { padding: 7px 10px; background: var(--theme-surface); }
+.file-library-date-filters label { font-size: calc(9.5px * var(--ui-font-scale)); }
+.file-library-date-filters select,
+.file-library-date-filters input { height: 32px; border-radius: 4px; font-size: calc(10.5px * var(--ui-font-scale)); }

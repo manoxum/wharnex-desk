@@ -1,0 +1,7 @@
+# Ficheiros que existem só no Wharnex Desk (não vêm da origem)
+services/backend/internal/selfevolution/buildhost/access_unix.go
+services/backend/internal/selfevolution/buildhost/access_windows.go
+services/backend/internal/sandboxenv/disk_unix.go
+services/backend/internal/sandboxenv/disk_windows.go
+services/backend/internal/selfevolution/detach_unix.go
+services/backend/internal/selfevolution/detach_windows.go

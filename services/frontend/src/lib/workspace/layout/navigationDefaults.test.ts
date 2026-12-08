@@ -1,0 +1,26 @@
+import { beforeEach, expect, it } from 'vitest'
+import { loadWorkspaceRailLayout, moveWorkspaceTool, saveWorkspaceRailLayout, WORKBENCH_NAVIGATION_LAYOUT } from './workspaceRailLayout'
+beforeEach(() => localStorage.clear())
+it('ignores every previous organization and starts with one main rail and a separate More list', () => {
+  for (let v = 1; v <= 9; v++) localStorage.setItem(`whx.workspace.rail-layout.v${v}`, JSON.stringify({ left: [], right: ['project', 'docker'], pinned: { left: ['problems'], right: ['output'] } }))
+  localStorage.setItem('whx.workspace.rail-layout.v8:/project', '{}')
+  expect(loadWorkspaceRailLayout('/project')).toEqual(WORKBENCH_NAVIGATION_LAYOUT)
+  expect(loadWorkspaceRailLayout().left.slice(0, 3)).toEqual(['project', 'git', 'tasks'])
+  expect(loadWorkspaceRailLayout().right).toEqual([])
+})
+it('resets only old presentation once, retaining themes, drafts and subsequent customization', () => {
+  localStorage.setItem('whx.workbench.layout.v1:/project', '{"right":{"open":true}}')
+  localStorage.setItem('whx.navigation.collapsed', 'true')
+  localStorage.setItem('kernl.ui.preferences.v1', JSON.stringify({ theme: 'vscode-dark', scale: 1.2, toolRailPlacement: 'bottom' }))
+  localStorage.setItem('draft', 'do not touch')
+  loadWorkspaceRailLayout()
+  expect(localStorage.getItem('whx.workbench.layout.v1:/project')).toBeNull()
+  expect(JSON.parse(localStorage.getItem('kernl.ui.preferences.v1')!)).toEqual({ theme: 'vscode-dark', scale: 1.2, toolRailPlacement: 'sides' })
+  expect(localStorage.getItem('draft')).toBe('do not touch')
+  const custom = saveWorkspaceRailLayout(moveWorkspaceTool(loadWorkspaceRailLayout(), 'git', 'more'))
+  localStorage.setItem('whx.navigation.collapsed', 'true')
+  localStorage.setItem('whx.workbench.layout.v1:/project', 'new custom pane state')
+  expect(loadWorkspaceRailLayout()).toEqual(custom)
+  expect(localStorage.getItem('whx.navigation.collapsed')).toBe('true')
+  expect(localStorage.getItem('whx.workbench.layout.v1:/project')).toBe('new custom pane state')
+})

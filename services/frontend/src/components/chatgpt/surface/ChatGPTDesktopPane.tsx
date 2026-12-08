@@ -1,0 +1,370 @@
+import { EngineBrowserToolbar } from './chrome'
+import { continuePendingRequest as continueRequest } from './recovery/continueRequest'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { chatgptConversationURL, desktopBridge, elementBounds, formatBytes, sameChatGPTConversation } from '../../../lib/desktop/bridge/desktop'
+import { Icon } from '../../presentation/chrome/Icon'
+import { ChatBindingControl } from '../../chat/binding/ChatBindingControl'
+import { errorMessage } from '../../../lib/workspace/dialogs/errorMessage'
+import { supervisorInstanceLabel } from '../../../lib/agent/runtime/engineInstanceLabel'
+import { EngineInstanceSelector } from '../../agent/runtime/EngineInstanceSelector'
+import { WorkerFollowViewer } from '../../agent/runtime/WorkerFollowViewer'
+import { ManualChatGPTToolbar } from './ManualChatGPTToolbar'
+import { useAgentFollowEvent } from './useAgentFollowEvent'
+import { MirrorSurface } from '../mirror/MirrorSurface'
+
+const CHATGPT_HOME = 'https://chatgpt.com/'
+const CHATGPT_CONTROLS_KEY = 'wharness:chatgpt-auth-controls-expanded'
+
+export function ChatGPTDesktopPane({ suspended = false, busy, chatId, chatTitle, chatgptUrl, pendingRequestId, sessionId, chatHash, requestedAt, recoveryBootstrap, transportMode = 'scraper', manualPrompt = '', onChatGPTURL, onPlanFile, onBundleFile, onActivity, onTransportFailure, onCancelPendingRequest, onResendPendingRequest }: {
+  suspended?: boolean
+  busy: boolean
+  chatId: string
+  chatTitle: string
+  chatgptUrl?: string
+  pendingRequestId?: string
+  sessionId?: string
+  chatHash?: string
+  requestedAt?: string
+  recoveryBootstrap?: string
+  transportMode?: 'scraper' | 'manual'
+  manualPrompt?: string
+  onChatGPTURL: (url: string) => boolean
+  onPlanFile: (json: string, requestId: string) => Promise<string>
+  onBundleFile: (contentBase64: string, requestId: string, filename: string) => Promise<string>
+  onActivity?: (activity: DesktopChatGPTActivity) => void
+	 onTransportFailure?: (requestId: string, reason: string) => void
+  onCancelPendingRequest?: (requestId: string) => Promise<void>
+  onResendPendingRequest?: (requestId: string) => Promise<void>
+}) {
+  const hostRef = useRef<HTMLDivElement>(null)
+  const linkedURLRef = useRef(chatgptUrl)
+  const chatIdRef = useRef(chatId)
+  const navigatedRef = useRef<{ chatId: string; chatgptUrl?: string } | null>(null)
+  const onURLRef = useRef(onChatGPTURL)
+  const onPlanFileRef = useRef(onPlanFile)
+  const onBundleFileRef = useRef(onBundleFile)
+  const onActivityRef = useRef(onActivity)
+	const onTransportFailureRef = useRef(onTransportFailure)
+  const [state, setState] = useState<DesktopChatGPTState>({ url: CHATGPT_HOME, title: 'ChatGPT', loading: true, canGoBack: false, canGoForward: false, authMode: 'embedded', authWindowOpen: false })
+  const [notice, setNotice] = useState('')
+  const [linkReady, setLinkReady] = useState(false)
+  const deferredSurfaceRef = useRef(false)
+  const [externalAuth, setExternalAuth] = useState<{ provider: string; url: string } | null>(null)
+  const [requestAction, setRequestAction] = useState<'resume' | 'stop' | null>(null)
+  const [followedAgentId, setFollowedAgentId] = useState('')
+  const [agentRuntime, setAgentRuntime] = useState<DesktopAgentRuntimeState>()
+  const [controlsExpanded, setControlsExpanded] = useState(() => {
+    try { return window.localStorage.getItem(CHATGPT_CONTROLS_KEY) === '1' } catch { return false }
+  })
+  const bridge = desktopBridge()
+  const manualTransport = transportMode === 'manual'
+
+  const applyDesktopState = useCallback((next: DesktopChatGPTState) => {
+    if (next.cacheKey && next.cacheKey !== chatIdRef.current) return
+    setState(next)
+    if (next.surfaceDeferred) {
+      deferredSurfaceRef.current = true
+      setLinkReady(false)
+      return
+    }
+    if (deferredSurfaceRef.current && !next.loading) {
+      deferredSurfaceRef.current = false
+      setLinkReady(true)
+    }
+    if (next.externalAuthProvider) {
+      setExternalAuth((current) => current || { provider: next.externalAuthProvider || 'OpenAI', url: '' })
+      return
+    }
+    if (!next.loading && isChatGPTAuthSurface(next.url)) {
+      setControlsExpanded(true)
+      setNotice('Autenticação necessária. Conclua o login incorporado ou escolha Externo.')
+    }
+  }, [])
+
+
+  useEffect(() => {
+    chatIdRef.current = chatId
+    linkedURLRef.current = chatgptUrl
+    onURLRef.current = onChatGPTURL
+    onPlanFileRef.current = onPlanFile
+    onBundleFileRef.current = onBundleFile
+    onActivityRef.current = onActivity
+		onTransportFailureRef.current = onTransportFailure
+	}, [chatId, chatgptUrl, onChatGPTURL, onPlanFile, onBundleFile, onActivity, onTransportFailure])
+
+  useEffect(() => {
+    if (!bridge || !hostRef.current) return
+    let frame = 0
+    const sync = () => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => { if (hostRef.current) void bridge.chatgpt.setBounds(elementBounds(hostRef.current), chatIdRef.current) })
+    }
+    const observer = new ResizeObserver(sync)
+    observer.observe(hostRef.current)
+    // `show` can run while this flex host still measures at its 1×1 minimum.
+    // ResizeObserver is not guaranteed to publish a later notification when
+    // that first layout is coalesced, leaving the native WebContentsView loaded
+    // but effectively invisible. Always send the post-layout bounds once.
+    sync()
+    window.addEventListener('resize', sync)
+    void bridge.chatgpt.state(chatIdRef.current).then(applyDesktopState)
+    const unsubscribe = bridge.chatgpt.onState(applyDesktopState)
+    const unsubscribeAuth = bridge.chatgpt.onExternalAuth(({ cacheKey, provider, url }) => {
+      if (cacheKey && cacheKey !== chatIdRef.current) return
+      setExternalAuth({ provider, url })
+      setNotice(`${provider}: conclua a autenticação no navegador seguro aberto pelo Wharnex.`)
+    })
+    const unsubscribeAuthComplete = bridge.chatgpt.onAuthComplete(({ cacheKey }) => {
+      if (cacheKey && cacheKey !== chatIdRef.current) return
+      setExternalAuth(null); setControlsExpanded(false); setNotice('Sessão ChatGPT autenticada.')
+      void bridge.chatgpt.state(chatIdRef.current).then(applyDesktopState)
+    })
+    const unsubscribeAuthError = bridge.chatgpt.onAuthError(({ cacheKey, provider, message }) => {
+      if (cacheKey && cacheKey !== chatIdRef.current) return
+      setExternalAuth(null); setControlsExpanded(true); setNotice(`${provider}: ${message}`)
+      void bridge.chatgpt.state(chatIdRef.current).then(applyDesktopState)
+    })
+    const unsubscribePlan = bridge.chatgpt.onPlanDownloaded(({ cacheKey, filename, requestId, text, bytes }) => {
+      if (!cacheKey || cacheKey !== chatIdRef.current) return
+      setNotice(`Plano ${filename} recebido (${formatBytes(bytes)}). A importar…`)
+      void onPlanFileRef.current(text, requestId).then(setNotice).catch((error) => setNotice(error instanceof Error ? error.message : 'Falha ao importar o plano.'))
+    })
+    const unsubscribePlanError = bridge.chatgpt.onPlanDownloadError(({ cacheKey, message }) => { if (cacheKey === chatIdRef.current) setNotice(message) })
+    const unsubscribeBundleError = bridge.chatgpt.onBundleDownloadError(({ cacheKey, requestId, message, error }) => {
+		if (cacheKey !== chatIdRef.current) return
+		const reason = message || error || 'Falha ao receber o bundle.'
+		setNotice(`Falha de comunicação: ${reason}`)
+		if (requestId) onTransportFailureRef.current?.(requestId, reason)
+	})
+    const unsubscribeActivity = bridge.chatgpt.onActivity((activity) => { if (!activity.cacheKey || activity.cacheKey === chatIdRef.current) onActivityRef.current?.(activity) })
+    const unsubscribeAccount = bridge.chatgpt.onAccountAction?.((result) => {
+      if (result.cacheKey !== chatIdRef.current) return
+      if (result.action === 'organize') setNotice(result.ok ? `Conversa organizada no projeto via ${result.provider}.` : `A conversa continua vinculada, mas a organização remota requer atenção (${result.state}).`)
+    }) || (() => {})
+    return () => {
+      cancelAnimationFrame(frame); observer.disconnect(); window.removeEventListener('resize', sync)
+      unsubscribe(); unsubscribeAuth(); unsubscribeAuthComplete(); unsubscribeAuthError(); unsubscribePlan(); unsubscribePlanError(); unsubscribeBundleError(); unsubscribeActivity(); unsubscribeAccount(); void bridge.chatgpt.hide(chatIdRef.current)
+    }
+  }, [bridge, applyDesktopState])
+
+  useEffect(() => {
+    if (!bridge) return
+    void bridge.chatgpt.setTransportMode?.(chatId, transportMode).catch(() => undefined)
+  }, [bridge, chatId, transportMode])
+
+  useEffect(() => {
+    const agents = bridge?.agents
+    if (!agents) return
+    let active = true
+    void agents.state().then((next) => { if (active) setAgentRuntime(next) }).catch(() => {})
+    const off = agents.onState((next) => { if (active) setAgentRuntime(next) })
+    return () => { active = false; off() }
+  }, [bridge])
+
+  useAgentFollowEvent(bridge, setFollowedAgentId)
+
+  // The real view lives in the browser monitor window; this pane mirrors it.
+  const mirrorFrames = useMemo(() => bridge?.chatgpt.subscribeMirror
+    ? (onFrame: DesktopMirrorFrameHandler) => bridge.chatgpt.subscribeMirror(chatId, onFrame)
+    : undefined, [bridge, chatId])
+  const mirrorInput = useMemo(() => bridge?.chatgpt.mirrorInput
+    ? (input: DesktopMirrorInput) => bridge.chatgpt.mirrorInput(chatId, input)
+    : undefined, [bridge, chatId])
+
+  useEffect(() => {
+    if (!bridge || !hostRef.current) return
+    if (suspended || externalAuth || followedAgentId) { void bridge.chatgpt.hide(chatIdRef.current); return }
+    void bridge.chatgpt.show(elementBounds(hostRef.current), chatId, chatgptUrl || CHATGPT_HOME)
+  }, [bridge, chatId, suspended, externalAuth, followedAgentId])
+
+  useEffect(() => {
+    if (!bridge || !chatId) return
+    if (suspended || externalAuth || followedAgentId || !hostRef.current) return
+    // This is the single human-facing Supervisor pane. It remains mounted while
+    // its chatId/url props move between chats; background automation is handled
+    // by hidden Desktop workers rather than additional React panes.
+    // `navigate` must still run every time this pane is unsuspended: its
+    // backend handler already no-ops cheaply when the remote view is already
+    // on the right conversation, but it is also what self-heals a view that
+    // drifted away from its bound conversation (ChatGPT-side redirect,
+    // session hiccup, a stray in-page "new chat") while this pane was
+    // backgrounded. Skipping it outright left a drifted chat stuck on the
+    // ChatGPT home page after switching back. Only the visible notice/link
+    // "loading" reset is skipped on a repeat visit to the same chatId/url,
+    // since that cosmetic reset — not the cheap backend check — is what
+    // made an already-loaded chat look like it was reloading.
+    const alreadyBound = navigatedRef.current?.chatId === chatId && navigatedRef.current?.chatgptUrl === chatgptUrl
+    let alive = true
+    linkedURLRef.current = chatgptUrl
+    const target = chatgptUrl || CHATGPT_HOME
+    const recoveryNotice = chatgptUrl ? 'A recuperar a conversa ChatGPT…' : ''
+    const navigationNotice = recoveryNotice || 'Novo chat: aguardando URL definitiva do ChatGPT.'
+    if (!alreadyBound) {
+      setLinkReady(false)
+      setNotice(navigationNotice)
+    }
+    void bridge.chatgpt.navigate(target, chatId, { resetToHomeIfConversation: !chatgptUrl, bounds: elementBounds(hostRef.current) }).then((next) => {
+      if (!alive) return
+      applyDesktopState(next)
+      if (next.surfaceDeferred) {
+        if (!alreadyBound) setNotice((current) => current === navigationNotice ? '' : current)
+        return
+      }
+      navigatedRef.current = { chatId, chatgptUrl }
+      setLinkReady(true)
+      if (!alreadyBound && recoveryNotice) setNotice((current) => current === recoveryNotice ? '' : current)
+      const linkedConversation = chatgptConversationURL(linkedURLRef.current || '')
+      if (linkedConversation && linkedURLRef.current !== linkedConversation && onURLRef.current(linkedConversation)) linkedURLRef.current = linkedConversation
+    }).catch((error) => { if (alive) setNotice(error instanceof Error ? error.message : 'Não foi possível abrir a conversa ChatGPT.') })
+    return () => { alive = false }
+  }, [bridge, chatId, chatgptUrl, suspended, externalAuth, applyDesktopState])
+
+  async function startAuthentication(mode: DesktopChatGPTAuthMode) {
+    if (!bridge) return
+    try {
+      const next = await bridge.chatgpt.startAuth(chatId, mode)
+      setState(next)
+      if (mode === 'embedded') setExternalAuth(null)
+    } catch (error) { setNotice(error instanceof Error ? error.message : 'Não foi possível iniciar a autenticação ChatGPT.') }
+  }
+
+  function toggleControls() {
+    setControlsExpanded((current) => {
+      const next = !current
+      try { window.localStorage.setItem(CHATGPT_CONTROLS_KEY, next ? '1' : '0') } catch { /* best effort */ }
+      return next
+    })
+  }
+
+  async function restoreLinkedConversation() {
+    const conversation = chatgptConversationURL(chatgptUrl || '')
+    if (!bridge || !conversation) return
+    try {
+      const next = await bridge.chatgpt.navigate(conversation, chatId)
+      applyDesktopState(next)
+      setNotice('Conversa vinculada reposta.')
+    } catch (error) { setNotice(error instanceof Error ? error.message : 'Não foi possível repor a conversa vinculada.') }
+  }
+
+  async function continuePendingRequest() {
+    if (!bridge || !pendingRequestId || requestAction) return
+    setRequestAction('resume')
+    try {
+      await continueRequest({ bridge, pendingRequestId, chatId, chatTitle, chatgptUrl, visibleURL: state.url, sessionId, recoveryBootstrap, chatHash, requestedAt, onResendPendingRequest, setNotice })
+    } finally { setRequestAction(null) }
+  }
+
+  async function stopPendingRequest() {
+    if (!pendingRequestId || !onCancelPendingRequest || requestAction) return
+    setRequestAction('stop')
+    try {
+      // The backend owns the request identity. Reject a stale click before
+      // stopping or clearing anything on the remote surface.
+      await onCancelPendingRequest(pendingRequestId)
+    } catch (error) {
+      setNotice(`Não foi possível cancelar o pedido no WHX: ${errorMessage(error)}`)
+      setRequestAction(null)
+      return
+    }
+    if (manualTransport) {
+      try { await bridge?.chatgpt.cancelRequest(chatId, pendingRequestId) }
+      catch (error) { setNotice(`Pedido cancelado no WHX; limpeza local incompleta: ${errorMessage(error)}`); setRequestAction(null); return }
+      setNotice(`Pedido ${pendingRequestId} cancelado no WHX. Se o ChatGPT ainda estiver a gerar, pare-o manualmente.`)
+      setRequestAction(null)
+      return
+    }
+    const [remote, cleanup] = await Promise.allSettled([
+      bridge ? bridge.chatgpt.stopConversation(chatId) : Promise.resolve({ ok: false, state: 'ponte indisponível' }),
+      bridge ? bridge.chatgpt.cancelRequest(chatId, pendingRequestId) : Promise.resolve({ ok: false, cacheKey: chatId, requestId: pendingRequestId, cleared: false }),
+    ])
+    const cleanupFailure = cleanup.status === 'rejected' ? errorMessage(cleanup.reason) : ''
+    if (remote.status === 'rejected' || cleanupFailure) {
+      const details = [remote.status === 'rejected' ? `paragem remota: ${errorMessage(remote.reason)}` : '', cleanupFailure ? `limpeza da supervisão: ${cleanupFailure}` : ''].filter(Boolean).join('; ')
+      setNotice(`Pedido ${pendingRequestId} cancelado no WHX; confirme o ChatGPT (${details}).`)
+    } else if (!remote.value.ok) {
+      setNotice(`Pedido ${pendingRequestId} cancelado localmente; confirme a paragem no ChatGPT (${remote.value.state}).`)
+    } else {
+      setNotice(`Pedido ${pendingRequestId} parado.`)
+    }
+    setRequestAction(null)
+  }
+
+  const workerAgents = (agentRuntime?.agents || []).filter((agent) => agent.role === 'worker' && agent.browser.available)
+  const followedWorker = followedAgentId ? workerAgents.find((agent) => agent.id === followedAgentId) : undefined
+
+  const selectEngineAgent = (agentId: string) => {
+    if (!agentId) { setFollowedAgentId(''); return }
+    const worker = workerAgents.find((agent) => agent.id === agentId)
+    if (worker) setFollowedAgentId(worker.id)
+  }
+
+  const openCurrentDevTools = async () => {
+    if (!bridge) return
+    try {
+      if (followedAgentId) await bridge.agents.openDevTools(followedAgentId)
+      else await bridge.chatgpt.openDevTools(chatIdRef.current)
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : 'Não foi possível abrir o DevTools desta instância')
+    }
+  }
+
+  const visibleBrowserURL = followedWorker?.browser.url || state.url
+  const visibleConversation = chatgptConversationURL(visibleBrowserURL)
+  const copyVisibleConversationLink = async () => {
+    if (!visibleConversation) return
+    try {
+      if (bridge?.clipboard.writeText) await bridge.clipboard.writeText(visibleConversation)
+      else await navigator.clipboard.writeText(visibleConversation)
+      setNotice('Link da conversa visível copiado.')
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : 'Não foi possível copiar o link da conversa visível')
+    }
+  }
+
+  const currentConversation = chatgptConversationURL(state.url)
+  const linkedConversation = chatgptConversationURL(chatgptUrl || '')
+  const sameConversation = sameChatGPTConversation(currentConversation, linkedConversation)
+  const mismatch = Boolean(linkReady && !state.loading && linkedConversation && currentConversation && !sameConversation)
+  const authenticated = Boolean(state.authenticated && !externalAuth)
+
+  return <div className="desktop-chatgpt-shell">
+    <EngineBrowserToolbar title={chatTitle} url={visibleBrowserURL} loading={state.loading} actions={[
+      { icon: 'arrow-left', label: 'Voltar', disabled: !state.canGoBack, onClick: () => void bridge?.chatgpt.back(chatId) },
+      { icon: 'arrow-right', label: 'Avançar', disabled: !state.canGoForward, onClick: () => void bridge?.chatgpt.forward(chatId) },
+      { icon: 'refresh', label: 'Recarregar ChatGPT', onClick: () => void bridge?.chatgpt.reload(chatId) },
+      { icon: 'external', label: 'Abrir no navegador do sistema', onClick: () => void bridge?.chatgpt.openExternal(linkedConversation || CHATGPT_HOME) },
+      { icon: 'monitor', label: 'Abrir no navegador interno', onClick: () => void bridge?.chatgpt.openInternal(linkedConversation || CHATGPT_HOME) },
+      { icon: 'clipboard', label: 'Colar clipboard no campo focado', onClick: () => void bridge?.chatgpt.paste(chatId) },
+      { icon: 'code', label: 'Abrir DevTools da instância atual', title: `Abrir DevTools · ${followedAgentId ? followedAgentId.replace('worker-', 'Worker ') : supervisorInstanceLabel(state.supervisorId)}`, onClick: () => void openCurrentDevTools() },
+      { icon: 'link', label: 'Copiar link da conversa visível', title: visibleConversation ? 'Copiar link da conversa visível' : 'Nenhuma conversa ChatGPT visível para copiar', disabled: !visibleConversation, onClick: () => void copyVisibleConversationLink() },
+    ]}>
+        <EngineInstanceSelector supervisorId={state.supervisorId} followedAgentId={followedAgentId} followedWorker={followedWorker} workers={workerAgents} onSelect={selectEngineAgent} />
+        <ChatBindingControl chatId={chatId} linkedUrl={linkedConversation || undefined} mismatch={mismatch} onBind={onChatGPTURL} />
+        <button className={`chatgpt-auth-indicator ${authenticated ? 'authenticated' : 'attention'}`} type="button" aria-label={authenticated ? 'Sessão ChatGPT autenticada' : 'Autenticação ChatGPT necessária'} title={authenticated ? 'Sessão ChatGPT autenticada · clique para opções' : 'Autenticar ChatGPT'} onClick={toggleControls}><Icon name={authenticated ? 'check' : 'shield'} size={15}/></button>
+    </EngineBrowserToolbar>
+
+    {manualTransport && <ManualChatGPTToolbar chatId={chatId} manualPrompt={manualPrompt} pendingRequestId={pendingRequestId} state={state} busy={busy} onBundleFile={onBundleFile} onNotice={setNotice} />}
+
+    {(pendingRequestId || controlsExpanded || !authenticated || Boolean(externalAuth)) && <div className="chatgpt-auth-compact-panel">
+      {!authenticated && <strong>{externalAuth ? `Autenticação ${externalAuth.provider} em curso` : 'Autenticação necessária'}</strong>}
+      <div className="chatgpt-auth-mode-actions" role="group" aria-label="Modo de autenticação ChatGPT">
+        <button className={state.authMode === 'embedded' ? 'secondary-button active' : 'text-button'} type="button" disabled={busy} onClick={() => void startAuthentication('embedded')}>Incorporado</button>
+        <button className={state.authMode !== 'embedded' ? 'secondary-button active' : 'text-button'} type="button" disabled={busy} onClick={() => void startAuthentication('external')}><Icon name="external" size={13}/> Externo</button>
+        <button className="text-button" type="button" disabled={busy} onClick={() => void bridge?.chatgpt.openExternal(linkedConversation || CHATGPT_HOME)}><Icon name="external" size={13}/> Navegador</button>
+      </div>
+      {pendingRequestId && !manualTransport && <div className="chatgpt-request-toolbar" role="group" aria-label={`Pedido ${pendingRequestId} sob supervisão`}>
+        <span className="chatgpt-request-chip" title={`Pedido ${pendingRequestId} sob supervisão`}><Icon name="bridge" size={12}/><code>{compactRequestId(pendingRequestId)}</code></span>
+        <button className="text-button" type="button" disabled={busy || Boolean(requestAction)} onClick={() => void continuePendingRequest()}><Icon name="refresh" size={12}/>{requestAction === 'resume' ? 'A retomar…' : 'Retomar pedido'}</button>
+        {onCancelPendingRequest && <button className="text-button danger" type="button" disabled={busy || Boolean(requestAction)} onClick={() => void stopPendingRequest()}><Icon name="close" size={12}/>{requestAction === 'stop' ? 'A parar…' : 'Parar pedido'}</button>}
+      </div>}
+    </div>}
+
+    {mismatch && <div className="chatgpt-link-warning"><span>Está a visualizar outra conversa; a vinculação permanente não será alterada.</span><button className="text-button" onClick={() => void restoreLinkedConversation()}>Repor vinculada</button></div>}
+    {notice && <div className="desktop-chatgpt-notice">{notice}</div>}
+    <div ref={hostRef} className="desktop-chatgpt-host" aria-label="ChatGPT incorporado">{followedAgentId && !suspended && !externalAuth ? <WorkerFollowViewer agentId={followedAgentId} onStop={() => setFollowedAgentId('')}/> : state.surfaceDeferred ? <div className="desktop-chatgpt-deferred"><Icon name="bridge" size={28}/><strong>A preparar este chat</strong><span>O Supervisor está a concluir o envio noutro chat. Este chat será carregado brevemente. Pode enviar novos prompts agora; ficarão em fila e serão enviados assim que este chat estiver pronto.</span></div> : externalAuth ? <div className="desktop-chatgpt-external-placeholder"><Icon name="external" size={28}/><strong>Autenticação externa</strong><span>Conclua o login no navegador seguro. O Wharnex retomará esta vista automaticamente.</span></div> : mirrorFrames && mirrorInput ? <MirrorSurface subscribe={mirrorFrames} send={mirrorInput} label="ChatGPT do Engine (espelho do navegador real)"/> : state.loading ? <div className="desktop-chatgpt-loading">A carregar ChatGPT…</div> : null}</div>
+  </div>
+}
+
+
+function compactRequestId(value: string) { return value.length > 22 ? `${value.slice(0, 19)}…` : value }
+function isChatGPTAuthSurface(value: string) { try { const path = new URL(value).pathname; return path === '/auth' || path.startsWith('/auth/') } catch { return false } }

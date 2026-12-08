@@ -1,0 +1,46 @@
+/* Runtime Agent drawer -----------------------------------------------------
+   This surface lives behind a user-controlled splitter, so viewport media
+   queries cannot tell when the panel itself is narrow. Container queries keep
+   the operational information legible without imposing a minimum drawer width
+   that would fight the workbench resize contract. */
+@container agent-runtime (max-width: 560px) {
+
+  .agent-runtime-pause { padding:10px; grid-template-columns:1fr; align-items:stretch; }
+  .agent-runtime-pause-controls {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    justify-content:stretch;
+    gap:7px;
+  }
+  .agent-runtime-pause-controls select { width:100%; min-width:0; }
+  .agent-runtime-pause-controls button { grid-column:auto; width:34px; }
+  .agent-runtime-scale { padding:9px 10px; grid-template-columns:1fr; gap:7px; }
+  .agent-runtime-scale-card { padding:9px 10px; border-radius:9px; }
+  .agent-runtime-scale small {
+    overflow:visible;
+    line-height:1.35;
+    text-overflow:clip;
+    white-space:normal;
+  }
+
+  .agent-runtime-agent-stats {
+    grid-column:2;
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:flex-start;
+    gap:4px;
+  }
+  .agent-runtime-agent-stats code { max-width:100%; }
+
+}
+
+@container agent-runtime (max-width: 410px) {
+  .agent-runtime-tab-panel.agents { display:block; overflow:auto; }
+
+  .agent-runtime-pause-controls { grid-template-columns:1fr; }
+  .agent-runtime-pause-controls label { grid-column:1; }
+  .agent-runtime-pause-controls button { grid-column:2; }
+  .agent-runtime-pause-controls label { justify-content:space-between; }
+  .agent-runtime-pause-controls input { width:min(96px,42%); }
+  .agent-runtime-scale-card { grid-template-columns:minmax(0,1fr) auto; }
+}

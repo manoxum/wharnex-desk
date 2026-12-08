@@ -1,0 +1,66 @@
+/* v1.2.47 — right-side Agent rail, unified title chrome and denser Git/explorer surfaces. */
+.workspace-body.drawer-open .agent-workspace { --agent-chat-width: calc((100% - 48px) / 2); }
+.agent-workspace {
+  --agent-tools-width: 42px;
+  --agent-chat-width: calc((100% - 48px) * 0.6);
+  grid-template-columns: minmax(0, var(--agent-chat-width)) 6px minmax(0, 1fr) var(--agent-tools-width);
+  grid-template-rows: 42px minmax(0, 1fr);
+}
+.agent-workspace.agent-rail-unified {
+  --agent-chat-width: calc((100% - 6px) * 0.6);
+  grid-template-columns: minmax(0, var(--agent-chat-width)) 6px minmax(0, 1fr);
+}
+.workspace-body.drawer-open .agent-workspace.agent-rail-unified { --agent-chat-width: calc((100% - 6px) / 2); }
+
+.agent-command-actions {
+  min-width: 0;
+  padding: 5px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 5px;
+}
+.agent-bundle-counters {
+  width: 32px;
+  height: auto;
+  min-height: 30px;
+  padding: 5px 2px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  border-radius: 7px;
+}
+.agent-bundle-counters span { width: 100%; justify-content: center; gap: 2px; }
+.agent-bundle-counters span + span { padding: 4px 0 0; border-left: 0; border-top: 1px solid #343a31; }
+.agent-attention-cluster { width: 100%; justify-content: center; }
+.agent-attention-summary {
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  min-height: 32px;
+  position: relative;
+  justify-content: center;
+  padding: 0;
+}
+.agent-attention-count {
+  min-width: 14px;
+  height: 14px;
+  position: absolute;
+  right: -4px;
+  top: -4px;
+  padding: 0 3px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #181b17;
+  border-radius: 999px;
+  background: currentColor;
+  color: #181b17;
+  font: 800 calc(7px * var(--ui-font-scale))/1 var(--mono-font-family);
+}
+
+
+
+.agent-chat-switcher { grid-column: 1 / 4; grid-row: 1; }
+.agent-chat-stage { grid-column: 1; grid-row: 2; }
+.agent-inspector-stage { grid-column: 3; grid-row: 2; }

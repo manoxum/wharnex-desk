@@ -1,0 +1,11 @@
+
+/* Startup session-recovery confirmation. Shares the close dialog's surface
+   language so the two startup/shutdown decisions read as one system, and
+   replaces the native Electron message box that used to ask this. */
+
+@media (max-width: 620px) {
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+ }

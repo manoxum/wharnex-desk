@@ -1,0 +1,79 @@
+@import './project-attention.css';
+
+
+
+/* Multi-window / multi-project workspace shell */
+.desktop-shell-root { position: relative; width: 100vw; height: 100vh; min-width: 0; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); overflow: hidden; background: var(--app-bg, #eceee7); }
+.project-color-mark { width: 20px; height: 20px; display: inline-grid; place-items: center; flex: 0 0 20px; border: 1px solid color-mix(in srgb, hsl(var(--project-hue) 62% 48%) 16%, var(--theme-border)); border-radius: 5px; background: color-mix(in srgb, hsl(var(--project-hue) 70% 50%) 7%, var(--theme-muted)); color: hsl(var(--project-hue) 62% 42%); }
+.project-actions-popover { position: absolute; z-index: 100; top: calc(100% + 7px); right: 0; width: 208px; padding: 5px; border: 1px solid #cbd2c5; border-radius: 10px; background: #fafbf7; box-shadow: 0 14px 34px rgba(25,31,22,.18); }
+.project-actions-popover span { display: grid; gap: 1px; }
+.project-actions-popover strong { font-size: calc(9px * var(--ui-font-scale)); }
+.project-actions-popover small { color: #7b8476; font-size: calc(7.5px * var(--ui-font-scale)); }
+/* .bound-project-stage / .bound-project-frame moved to
+   styles/domains/workspace/layout/workspace-shell-stage.css (extract-on-touch). */
+.desktop-shell-root > .bootstrap-shell { min-height: 0; height: 100%; }
+
+.project-link-backdrop { position: fixed; inset: 0; z-index: 300; display: grid; place-items: center; padding: 24px; background: rgba(13,16,12,.48); backdrop-filter: blur(6px); }
+.project-link-modal { width: min(720px, 96vw); max-height: min(760px, 92vh); overflow: hidden; display: grid; grid-template-rows: auto minmax(0,1fr) auto auto; border: 1px solid var(--theme-border, #cfd4ca); border-radius: 16px; background: var(--theme-surface, #fafbf7); color: var(--theme-text, #283024); box-shadow: 0 28px 90px rgba(10,14,9,.3); }
+.project-link-modal > header { padding: 18px 20px 15px; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--theme-border-soft, #e0e3db); }
+.project-link-modal > header > div { min-width: 0; display: grid; gap: 4px; }
+.project-link-modal h2 { margin: 0; font-size: calc(19px * var(--ui-font-scale)); letter-spacing: -.025em; }
+.project-link-modal header p { margin: 0; max-width: 560px; color: var(--theme-text-muted, #747b70); font-size: calc(9px * var(--ui-font-scale)); line-height: 1.5; }
+.project-link-recent,.project-link-form { min-height: 0; overflow: auto; padding: 17px 20px; }
+.project-link-section-heading { display: grid; gap: 3px; margin-bottom: 12px; }
+.project-link-section-heading strong { font-size: calc(11px * var(--ui-font-scale)); }
+.project-link-section-heading small { color: var(--theme-text-muted, #747b70); font-size: calc(8.4px * var(--ui-font-scale)); line-height: 1.45; }
+.project-link-recent-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.project-link-recent-list > button { min-width: 0; min-height: 64px; padding: 9px 10px; display: grid; grid-template-columns: 34px minmax(0,1fr) auto; align-items: center; gap: 9px; border: 1px solid var(--theme-border-soft, #dfe3db); border-radius: 10px; background: var(--theme-bg, #f1f3ed); color: var(--theme-text, #283024); text-align: left; cursor: pointer; }
+.project-link-recent-list > button:hover:not(:disabled) { border-color: color-mix(in srgb, var(--theme-accent, #79a83f) 48%, var(--theme-border)); background: var(--theme-hover, #e9eee3); }
+.project-link-recent-list > button:disabled { opacity: .5; cursor: default; }
+.project-link-recent-icon { width: 32px; height: 32px; display: grid; place-items: center; border: 1px solid var(--theme-border-soft, #dfe3db); border-radius: 9px; background: var(--theme-surface, #fff); color: var(--theme-text-soft, #4d5548); }
+.project-link-recent-list > button > span:nth-child(2) { min-width: 0; display: grid; gap: 3px; }
+.project-link-recent-list strong,.project-link-recent-list small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.project-link-recent-list strong { font-size: calc(9.6px * var(--ui-font-scale)); }
+.project-link-recent-list small { color: var(--theme-text-muted, #747b70); font: 500 calc(7.6px * var(--ui-font-scale))/1.3 var(--mono-font-family); }
+.project-link-recent-list em { padding: 3px 6px; border: 1px solid var(--theme-border-soft, #dfe3db); border-radius: 999px; color: var(--theme-text-muted, #747b70); font-size: calc(7px * var(--ui-font-scale)); font-style: normal; }
+.project-link-empty { min-height: 128px; display: grid; place-items: center; align-content: center; gap: 8px; border: 1px dashed var(--theme-border, #cfd4ca); border-radius: 12px; color: var(--theme-text-muted, #747b70); font-size: calc(9px * var(--ui-font-scale)); }
+.project-link-form { display: grid; align-content: start; gap: 8px; }
+.project-link-form label { color: var(--theme-text-soft, #4d5548); font-size: calc(8.5px * var(--ui-font-scale)); font-weight: 650; }
+.project-link-form > input,.project-link-form .path-picker-row input { min-height: 38px; border: 1px solid var(--theme-border, #cfd4ca); border-radius: 9px; background: var(--theme-bg, #f1f3ed); color: var(--theme-text, #283024); }
+.project-link-form .primary-button { width: fit-content; min-width: 150px; margin-top: 6px; }
+.project-link-error { margin: 0 20px 12px; padding: 8px 10px; border: 1px solid color-mix(in srgb, var(--danger) 40%, var(--theme-border)); border-radius: 8px; background: color-mix(in srgb, var(--danger) 8%, var(--theme-surface)); color: var(--theme-text-soft); font-size: calc(8.4px * var(--ui-font-scale)); }
+.project-link-actions { padding: 11px 14px 14px; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; border-top: 1px solid var(--theme-border-soft, #e0e3db); background: var(--theme-bg, #f1f3ed); }
+.project-link-actions > button { min-width: 0; min-height: 52px; padding: 8px 10px; display: grid; grid-template-columns: 20px minmax(0,1fr); align-items: center; gap: 9px; border: 1px solid var(--theme-border-soft, #dfe3db); border-radius: 10px; background: var(--theme-surface, #fff); color: var(--theme-text, #283024); text-align: left; cursor: pointer; }
+.project-link-actions > button:hover:not(:disabled),.project-link-actions > button.active { border-color: color-mix(in srgb, var(--theme-accent, #79a83f) 46%, var(--theme-border)); background: color-mix(in srgb, var(--theme-accent-soft, #e7f1da) 38%, var(--theme-surface)); }
+.project-link-actions > button:disabled { opacity: .5; cursor: default; }
+.project-link-actions > button > span { min-width: 0; display: grid; gap: 2px; }
+.project-link-actions strong,.project-link-actions small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.project-link-actions strong { font-size: calc(9.2px * var(--ui-font-scale)); }
+.project-link-actions small { color: var(--theme-text-muted, #747b70); font-size: calc(7.5px * var(--ui-font-scale)); }
+@media (max-width: 680px) {
+  .project-link-backdrop { padding: 10px; }
+  .project-link-recent-list,.project-link-actions { grid-template-columns: 1fr; }
+}
+.restart-scope-actions { flex-wrap: wrap; }
+@media (max-width: 980px) {
+}
+
+/* v1.2.42 — split Agent workspace: persistent chat + inspector tabs */
+.workspace-status { gap: 6px; }
+
+
+
+
+
+
+
+
+
+.self-evolution-badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px; border: 1px solid #66552f; border-radius: 999px; color: #d3a64a; background: #221f16; font: 700 calc(10px * var(--ui-font-scale))/1 ui-monospace, monospace; letter-spacing: .05em; white-space: nowrap; }
+.evolution-counts { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.evolution-counts span { display: inline-flex; gap: 6px; align-items: center; padding: 4px 7px; border-radius: 6px; background: var(--paper-2); font-size: calc(10px * var(--ui-font-scale)); }
+
+/* Drawer closed: the chat takes 60% of the usable width and the inspector the
+   remaining 40%. The share is of the area actually available — the rail and the
+   splitter are subtracted first — so it holds at any window size, unlike a raw
+   viewport percentage, which silently drifted as the fixed columns grew. */
+/* The center pane may give up space to the side drawers, but never below a
+   third of the whole screen - past that point it stops being usable as a
+   working surface rather than a sliver next to two open drawers. */

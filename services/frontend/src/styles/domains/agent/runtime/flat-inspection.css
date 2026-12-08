@@ -1,0 +1,45 @@
+/* Runtime: one inspection surface, not nested cards. */
+
+.agent-runtime-scale { gap: 0; padding: 0 14px; }
+.agent-runtime-scale-card {
+  min-height: 44px;
+  padding: 8px 0;
+  border: 0;
+  border-bottom: 1px solid var(--theme-border-soft);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.agent-runtime-pause {
+  margin: 0 14px;
+  padding: 10px 0;
+  border: 0;
+  border-bottom: 1px solid var(--theme-border-soft);
+  border-radius: 0;
+  background: transparent;
+}
+.agent-runtime-policy-section {
+  padding: 14px 0;
+  border: 0;
+  border-top: 1px solid var(--theme-border-soft);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.agent-runtime-policy-section:first-child { border-top: 0; }
+.agent-runtime-policy-section .agent-runtime-pause,
+.agent-runtime-policy-section .agent-runtime-scale-card,
+.agent-runtime-worker-policy {
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.agent-runtime-policy-section .agent-runtime-pause.is-paused,
+.agent-runtime-worker-policy.is-paused { box-shadow: inset 2px 0 var(--warning); }
+.agent-runtime-worker-policy {
+  border: 0;
+  border-top: 1px solid var(--theme-border-soft);
+  padding-inline: 10px;
+}
+.agent-runtime-policy-chip,
+.agent-runtime-inline-status { border-radius: 4px; }

@@ -1,0 +1,11 @@
+
+.inspector-panel,
+.git-drawer,
+.project-todo-panel,
+.database-explorer-panel,
+.artifact-explorer-panel,
+.chat-agent-tasks-drawer,
+.project-tasks-drawer {
+  container-type: inline-size;
+  container-name: semantic-panel;
+}

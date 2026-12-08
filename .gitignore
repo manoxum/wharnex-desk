@@ -1,0 +1,39 @@
+# Artefactos de build
+dist/
+node_modules/
+coverage/
+*.tsbuildinfo
+*.syso
+**/winres/winres.json
+desktop/wharnex/
+services/*/test-results/
+services/*/playwright-report/
+test-results/
+*.exe
+
+# Segredos e estado local: nunca no repositório
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+*.cer
+portr_host_key*
+id_rsa*
+id_ed25519*
+secrets.env
+setup.env
+supervisor.json
+*.log
+
+# Ferramentas / editores
+.harness/
+.wharnex/
+.claude/
+.idea/
+.vscode/
+.DS_Store
+*.orig
+*.rej

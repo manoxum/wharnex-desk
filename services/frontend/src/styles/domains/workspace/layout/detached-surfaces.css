@@ -1,0 +1,103 @@
+.workspace-surface-root {
+  display: flex;
+  flex-direction: column;
+  width: 100vw;
+  height: 100dvh;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.workspace-surface-windowbar {
+  -webkit-app-region: drag;
+  display: grid;
+  grid-template-columns: minmax(120px, max-content) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  flex: 0 0 38px;
+  min-width: 0;
+  padding-left: 12px;
+  border-bottom: 1px solid var(--border-subtle, rgba(255, 255, 255, .1));
+  background: var(--surface-2, #0f172a);
+  user-select: none;
+}
+
+.workspace-surface-windowbar > strong,
+.workspace-surface-windowbar > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.workspace-surface-windowbar > strong { font-size: 12px; }
+.workspace-surface-windowbar > span { color: var(--text-muted, #94a3b8); font-size: 11px; }
+
+.workspace-surface-root > .workspace-surface-content { flex: 1 1 0; }.workspace-surface-root .workspace-surface-primary > .agent-workspace,
+.workspace-surface-root .workspace-surface-primary > .terminal-workspace {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+}
+
+.workspace-center-column .workspace-surface-primary > .terminal-resizer,
+.workspace-center-column .workspace-surface-primary > .terminal-workspace {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  box-sizing: border-box;
+  flex: 0 0 auto;
+}
+
+.terminal-workspace-fill { max-height: none; min-height: 0; }
+.workspace-surface-terminal .terminal-workspace-fill .terminal-instances,
+.workspace-surface-terminal .terminal-workspace-fill .terminal-instance,
+.workspace-surface-terminal .terminal-workspace-fill .ide-terminal { height: 100% !important; min-height: 0; }
+.workspace-surface-terminal .terminal-workspace-fill .terminal-instances { flex: 1 1 0; }
+
+/* Detached workbench windows are deliberately just a tab strip plus content. */
+.agent-workspace.agent-surface-only {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+}
+.agent-workspace.agent-surface-only .agent-chat-stage {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+}
+
+.chat-tab-context-menu {
+  position: fixed;
+  z-index: 260;
+  width: max-content;
+  min-width: 184px;
+  max-width: min(320px, calc(100vw - 16px));
+  padding: 5px;
+  border: 1px solid var(--theme-border);
+  border-radius: 9px;
+  background: var(--theme-surface);
+  box-shadow: 0 12px 32px var(--theme-shadow);
+}
+.chat-tab-context-menu button {
+  width: 100%;
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: flex-start;
+  border: 0;
+  background: transparent;
+  color: var(--theme-text);
+  text-align: left;
+}
+.chat-tab-context-menu button:hover:not(:disabled) { background: var(--theme-hover); }
+
+.workspace-surface-windowbar {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0;
+  padding-left: 6px;
+}
+.workspace-surface-tab-menu { -webkit-app-region: no-drag; }

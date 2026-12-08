@@ -1,0 +1,5 @@
+# Ficheiros da origem alterados no Wharnex Desk para compilar no Windows (rever manualmente após sync-upstream)
+services/backend/internal/selfevolution/buildhost/artifacts.go
+services/backend/internal/sandboxenv/probe.go
+services/backend/internal/selfevolution/manager.go
+services/backend/internal/selfevolution/manager_test.go

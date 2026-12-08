@@ -1,0 +1,38 @@
+/* Keep universal actions neutral until intent is explicit. */
+.workspace-root .secondary-button,
+.workspace-root .ghost-button,
+.workspace-root .danger-button {
+  border-radius: var(--radius-control);
+  box-shadow: none;
+}
+.workspace-root .danger-button {
+  border-color: var(--theme-border);
+  background: transparent;
+  color: var(--theme-text-muted);
+}
+.workspace-root .danger-button:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--danger) 36%, var(--theme-border));
+  background: color-mix(in srgb, var(--danger) 7%, var(--theme-surface));
+  color: var(--danger);
+}
+
+/* The resource browser remains dense and list-led instead of card-led. */
+
+/* Keep interaction quiet: no element grows or glows on hover. */
+.workspace-root button,
+.workspace-root [role='button'] {
+  transition-duration: var(--motion-fast);
+  transition-timing-function: ease;
+}
+.workspace-root button:hover,
+.workspace-root [role='button']:hover { transform: none; }
+
+@media (max-width: 820px) {
+  .workspace-status { min-width: 0; }
+  .workspace-identity span { display: none; }
+}/* v1.2.50 — one visual grammar for Editor, Explorer and Terminal.
+   These are structural IDE surfaces: neutral layers and separators carry the
+   hierarchy while green is reserved for focus/selection state. */
+.terminal-workspace:not(.terminal-workspace-hidden) {
+  background: var(--theme-bg);
+}

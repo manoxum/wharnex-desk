@@ -1,0 +1,42 @@
+.filter-heading { font-size: calc(9px * var(--ui-font-scale)); }
+.evolution-counts { gap: 0; padding: 0 10px; background: var(--theme-surface); }
+.evolution-counts span { padding: 7px 9px; border-right: 1px solid var(--theme-border-soft); border-radius: 0; background: transparent; font-size: calc(9px * var(--ui-font-scale)); }
+.evidence-event-copy i { border-radius: 3px; background: transparent; color: var(--theme-text-muted); font-size: calc(8px * var(--ui-font-scale)); }
+.evidence-event-copy code { font-size: calc(10px * var(--ui-font-scale)); }
+
+/* v1.2.53 — premium optical refinement: one icon scale, quieter chrome and
+   compact desktop hit areas across Terminal, Explorer and technical tools. */
+:root {
+  --icon-xs: 14px;
+  --icon-sm: 16px;
+  --icon-md: 18px;
+  --toolbar-hit: 28px;
+  --toolbar-height: 32px;
+  --panel-title-size: calc(10.2px * var(--ui-font-scale));
+  --module-title-size: calc(13px * var(--ui-font-scale));
+  --ui-text-size: calc(9.8px * var(--ui-font-scale));
+  --ui-meta-size: calc(9px * var(--ui-font-scale));
+}
+/* Activity rails keep icon optics separate from the clickable target. */
+
+/* Tool-window titles and icon hit areas share a predictable optical scale. */
+.workspace-side-drawer .agent-drawer-heading strong { font-size: var(--panel-title-size); font-weight: 650; }
+.workspace-side-drawer .agent-drawer-heading .panel-kicker { font-size: calc(8px * var(--ui-font-scale)); }
+.workspace-side-drawer .agent-drawer-icon {
+  width: var(--toolbar-hit);
+  height: var(--toolbar-hit);
+  flex-basis: var(--toolbar-hit);
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  border-radius: var(--radius-control);
+}
+.workspace-side-drawer .agent-drawer-icon > svg { width: var(--icon-sm); height: var(--icon-sm); }
+
+
+
+
+
+
+
+/* Docker: module title carries hierarchy; controls remain compact and neutral. */

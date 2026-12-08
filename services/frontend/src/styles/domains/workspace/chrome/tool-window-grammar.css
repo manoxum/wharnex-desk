@@ -1,0 +1,12 @@
+/* Final IDE tool-window grammar: flat lists, separators and quiet state accents. */
+.git-drawer,
+.chat-agent-tasks-drawer {
+  background: var(--theme-bg);
+}
+.git-drawer .agent-drawer-heading,
+.chat-agent-tasks-drawer .agent-drawer-heading {
+  min-height: 44px;
+  padding-inline: 12px;
+  border-bottom: 1px solid var(--theme-border);
+  background: var(--theme-surface);
+}

@@ -1,0 +1,25 @@
+/* Terminal: one compact chrome line and an uninterrupted native PTY canvas. */
+.terminal-workspace:not(.terminal-workspace-hidden) {
+
+  border-top: 1px solid var(--theme-border);
+}
+
+
+
+
+
+.ide-terminal {
+  border: 0;
+  background: var(--theme-workspace);
+}
+.terminal-xterm {
+  padding: 8px 10px 5px;
+  background: #151715;
+}
+.terminal-xterm .xterm-viewport { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--theme-text-muted) 38%, transparent) transparent; }
+.terminal-xterm .xterm-viewport::-webkit-scrollbar { width: 6px; }
+.terminal-xterm .xterm-viewport::-webkit-scrollbar-thumb {
+  border: 1px solid transparent;
+  background: color-mix(in srgb, var(--theme-text-muted) 36%, transparent);
+  background-clip: padding-box;
+}

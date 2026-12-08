@@ -1,0 +1,7 @@
+.execution-recovery-sudo { display: grid; gap: 5px; }
+.execution-recovery-sudo > span { color: var(--theme-text); font-size: calc(9px * var(--ui-font-scale)); font-weight: 650; }
+.execution-recovery-sudo input { min-height: 34px; padding: 0 10px; border: 1px solid var(--theme-border); border-radius: 8px; background: var(--theme-elevated); color: var(--theme-text); font: inherit; }
+.execution-recovery-sudo small { color: var(--theme-text-muted); font-size: calc(8px * var(--ui-font-scale)); line-height: 1.45; }
+.execution-recovery-sudo { margin-top: 5px; padding: 9px; border: 1px solid var(--theme-border-soft); border-radius: 9px; background: var(--theme-muted); }
+.execution-recovery-sudo small { white-space: normal; overflow: visible; text-overflow: clip; }
+.composer-round-action.mode-full.selected { border-color: color-mix(in srgb, var(--theme-danger) 62%, var(--theme-border)); background: color-mix(in srgb, var(--theme-danger-soft) 72%, var(--theme-surface)); color: var(--theme-danger); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--theme-danger) 9%, transparent); }

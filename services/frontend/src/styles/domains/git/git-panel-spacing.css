@@ -1,0 +1,28 @@
+/* Compact spacing pass for the Git project drawer.
+   This remains separate from the legacy oversized git-panel sheet. */
+
+
+.git-change-surface,
+.git-section {
+  padding: 14px;
+  gap: 12px;
+}
+
+
+
+.git-section-heading,
+.git-change-surface-heading,
+.git-history-branch-picker,
+.git-hint {
+  margin-inline: 2px;
+}
+
+.git-section-heading,
+.git-change-surface-heading {
+  padding-inline: 2px;
+}
+
+@container semantic-panel (max-width: 430px) {
+  .git-tab-content { gap: 10px; }
+  .git-change-surface, .git-section { padding: 12px; }
+}

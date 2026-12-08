@@ -1,0 +1,21 @@
+/* Light settings and context inventory. These dense screens use stronger dividers. */
+:root[data-theme='light'] [data-workbench-settings] > header { border-color: var(--theme-border); background: #f1f3ed; }
+:root[data-theme='light'] [data-workbench-settings] h2,
+:root[data-theme='light'] [data-workbench-settings] .settings-toggle strong { color: var(--theme-text); }
+:root[data-theme='light'] [data-workbench-settings] header p,
+:root[data-theme='light'] [data-workbench-settings] .eyebrow,
+:root[data-theme='light'] [data-workbench-settings] > footer > span { color: var(--theme-text-muted); }
+:root[data-theme='light'] [data-workbench-settings] .icon-button { color: #6d7769; }
+:root[data-theme='light'] [data-workbench-settings] .icon-button:hover { background: var(--theme-hover); color: var(--theme-text); }
+:root[data-theme='light'] [data-workbench-settings] > footer { border-color: var(--theme-border); background: #f7f8f4; }
+:root[data-theme='light'] [data-workbench-settings] .secondary-button { border-color: var(--theme-border); background: #f0f2ed; color: var(--theme-text-soft); }
+:root[data-theme='light'] [data-workbench-settings] .secondary-button:hover:not(:disabled) { background: #fff; color: var(--theme-text); }
+:root[data-theme='light'] [data-workbench-settings] .primary-button { background: #486f21; color: #f8fff2; }
+:root[data-theme='light'] .typography-settings-grid label,
+:root[data-theme='light'] .font-scale-setting small { color: var(--theme-text-muted); }
+:root[data-theme='light'] .typography-settings-grid select { border-color: var(--theme-border); background: #fff; color: var(--theme-text); }
+:root[data-theme='light'] .font-scale-setting > span,
+:root[data-theme='light'] .font-scale-setting output { color: var(--theme-text-soft); }
+:root[data-theme='light'] [data-workbench-settings] .settings-toggle { border-color: var(--theme-border); background: #fafbf8; }
+:root[data-theme='light'] [data-workbench-settings] .settings-toggle small { color: var(--theme-text-muted); }
+:root[data-theme='light'] [data-workbench-settings] .settings-security-note { border-color: #6f963c; background: #e4eed9; color: #526448; }

@@ -1,0 +1,4 @@
+/* Cumulative self-evolution reports. Kept separate because restart-confirmation.css is frozen. */
+.restart-confirmation-changes {
+  grid-template-rows: auto auto minmax(0, 1fr);
+}

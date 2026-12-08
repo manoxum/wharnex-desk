@@ -1,0 +1,66 @@
+
+/* v1.2.49 — quiet premium workbench grammar.
+   The workbench should read as one desktop instrument, not a collection of
+   floating cards: spacing separates structure, accent marks state, and
+   universal controls stay compact. */
+
+.terminal-workspace:not(.terminal-workspace-hidden) {
+  border-left: 0;
+  border-right: 0;
+  box-shadow: none;
+  transition: border-top-color var(--motion-fast) ease, background-color var(--motion-fast) ease;
+}
+.terminal-workspace:focus-within {
+  border-top-color: color-mix(in srgb, var(--theme-accent) 45%, var(--theme-border));
+}
+
+
+.chat-panel .composer {
+  border-radius: var(--radius-panel);
+  box-shadow: none;
+  transition: border-color var(--motion-fast) ease, background-color var(--motion-fast) ease;
+}
+.chat-panel .composer:focus-within { box-shadow: none; }
+.chat-panel .composer-round-action:hover:not(:disabled) { transform: none; }
+.chat-panel .composer-mode-group,
+.chat-panel .composer-effort-picker,
+.chat-panel .composer-effort-picker select {
+  border-radius: var(--radius-popover);
+}
+.chat-panel .composer-round-action {
+  border-radius: var(--radius-control);
+}
+.chat-stream .chat-notice,
+.chat-stream .chat-thought {
+  border-radius: var(--radius-control);
+  box-shadow: none;
+}
+
+.attention-center-summary > span{
+  border: 0;
+  border-right: 1px solid var(--theme-border-soft);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.attention-center-summary > span:nth-child(2n){
+  border-right: 0;
+}
+.attention-center-symbol {
+  border-radius: var(--radius-control);
+  background: transparent;
+}
+.attention-center-filters button[aria-pressed='true'] {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: inset 0 -2px var(--theme-accent);
+}
+.agent-runtime-scale-card {
+  border: 0;
+  border-top: 1px solid var(--theme-border-soft);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.settings-premium-grid { gap: 0; }

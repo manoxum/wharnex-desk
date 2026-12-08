@@ -1,0 +1,79 @@
+/* v1.2.51 — unified side tool windows, Git surface and Explorer glyphs.
+   Sidebars share one compact desktop chrome; only the actual content region
+   scrolls, while Git tabs fit the drawer width instead of creating a second
+   horizontal scrollbar. */
+.workspace-side-drawer .agent-drawer-heading {
+  height: 40px;
+  min-height: 40px;
+  flex: 0 0 40px;
+  padding: 0 7px 0 10px;
+  border-bottom: 1px solid var(--theme-border);
+  background: var(--theme-surface);
+}
+.workspace-side-drawer .agent-drawer-heading strong {
+  font-size: calc(9.6px * var(--ui-font-scale));
+  font-weight: 650;
+  letter-spacing: -.01em;
+}
+.workspace-side-drawer .agent-drawer-heading .panel-kicker {
+  font-size: calc(7px * var(--ui-font-scale));
+  letter-spacing: .055em;
+}
+.workspace-side-drawer .agent-drawer-icon {
+  width: 27px;
+  height: 27px;
+  flex-basis: 27px;
+  border-radius: var(--radius-control);
+}
+.workspace-side-drawer .agent-drawer-icon:hover:not(:disabled) {
+  background: var(--theme-hover);
+  color: var(--theme-text);
+}
+.execution-queue-drawer { grid-template-rows: 40px auto auto auto minmax(0, 1fr); }
+.chat-agent-tasks-drawer { grid-template-rows: 40px auto minmax(0, 1fr); }
+
+.project-tasks-drawer { grid-template-rows: 40px auto auto minmax(0, 1fr); }
+
+/* Explorer glyphs are semantic, compact and visually stable at 100% scale. */
+.file-glyph {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  border-radius: 3px;
+}
+.file-glyph > svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 1.75;
+}
+.file-glyph-mark {
+  width: 17px;
+  height: 17px;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, currentColor 34%, transparent);
+  border-radius: 3px;
+  background: color-mix(in srgb, currentColor 8%, transparent);
+  font: 750 calc(6.2px * var(--ui-font-scale))/1 var(--mono-font-family);
+  letter-spacing: -.04em;
+}
+.directory-glyph {
+  color: color-mix(in srgb, var(--theme-text-muted) 80%, var(--theme-accent));
+}
+.directory-glyph-source,
+.directory-glyph-frontend { color: #73a8dc; }
+.directory-glyph-backend { color: #83ad88; }
+.directory-glyph-docker { color: #5fa8df; }
+.directory-glyph-database,
+.directory-glyph-schema { color: #8da7cf; }
+.directory-glyph-tests { color: #b299d2; }
+.directory-glyph-config { color: #a6a98d; }
+.directory-glyph-assets { color: #c69586; }/* Git: one compact tool-window header, flat content margins and no nested
+   horizontal scrolling. The branch is metadata, not a competing headline. */
+
+.git-tab-content {
+  gap: 0;
+  overflow-x: hidden;
+  background: var(--theme-bg);
+  scrollbar-gutter: auto;
+}

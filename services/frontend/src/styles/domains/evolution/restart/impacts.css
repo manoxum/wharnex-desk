@@ -1,0 +1,48 @@
+.restart-confirmation-total {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--theme-text-muted);
+  font: 650 calc(7.8px * var(--ui-font-scale))/1 var(--mono-font-family);
+  white-space: nowrap;
+}
+.restart-confirmation-total > b {
+  min-width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--theme-border-soft);
+  border-radius: 6px;
+  background: var(--theme-surface);
+  color: var(--theme-text-soft);
+}
+.restart-confirmation-total > i { color: #5f9f69; font-style: normal; }
+.restart-confirmation-total > em { color: #c06d63; font-style: normal; }
+
+.restart-confirmation-actions {
+  grid-column: auto;
+  min-width: 0;
+  margin: 0;
+  padding: 11px 14px 13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid var(--theme-border-soft);
+  background: color-mix(in srgb, var(--theme-surface) 94%, var(--theme-bg));
+}
+.restart-confirmation-action-note {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--theme-text-muted);
+  font-size: calc(7.7px * var(--ui-font-scale));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.restart-confirmation-action-buttons { display: flex; align-items: center; gap: 7px; }
+.restart-confirmation-actions button {
+  min-height: 36px;
+  padding: 0 13px;
+  justify-content: center;
+  white-space: nowrap;
+}
